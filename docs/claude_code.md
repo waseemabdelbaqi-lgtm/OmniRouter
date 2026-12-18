@@ -37,6 +37,8 @@ Start the server from the repo root:
 uvicorn serverRouter.router:app --host 0.0.0.0 --port 8000
 ```
 
+To run it in Docker or host it on Cloud Run, Render, Fly.io or Railway, see [Deploying OmniRouter](deployment.md).
+
 Each user needs an API key in Firestore: a document `api_keys/<key>` with `{"userid": "<user id>"}`,
 and a document `users/<user id>` with `{"usage": {"total_tokens": 0, "total_messages": 0}}`.
 
@@ -64,6 +66,20 @@ Or persist them in `~/.claude/settings.json` (user-wide) or `.claude/settings.lo
 `ANTHROPIC_API_KEY` also works on the client (sent as `x-api-key`), but in interactive mode Claude Code
 asks you to approve a custom API key on first use; `ANTHROPIC_AUTH_TOKEN` avoids that prompt.
 
+### Using both a local and a hosted OmniRouter
+
+To choose per session instead of fixing one address in `settings.json`, add shell functions to
+`~/.zshrc` or `~/.bashrc`, and leave `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` out of `settings.json`
+so they don't conflict:
+
+```bash
+export OMNI_KEY="<your OmniRouter key>"
+claude-local()  { env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="http://localhost:8000"          ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
+claude-hosted() { env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="https://<your-omnirouter-host>" ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
+```
+
+`claude-local` and `claude-hosted` then start Claude Code through that OmniRouter; plain `claude` is unchanged.
+
 Optional client settings:
 
 | Variable | Purpose |
@@ -82,5 +98,5 @@ Optional client settings:
 
 ## Testing
 
-`python -m pytest testLib/test_messages.py -v` runs offline, with Firestore and the Anthropic API
-replaced by fakes.
+`python -m pytest testLib/test_messages.py testLib/test_config.py testLib/test_middleware.py -v` runs offline, with Firestore and
+the Anthropic API replaced by fakes.

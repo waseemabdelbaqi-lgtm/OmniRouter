@@ -15,6 +15,11 @@ serverRouter/providers/together/sample.py
 .DS_Store
 serverRouter/DS_Store
 new-omni-env/
+node_modules/
+
+# Railway: keep the IaC file, not local link data
+.railway/*
+!.railway/railway.ts
 
 # Credentials
 .env.*

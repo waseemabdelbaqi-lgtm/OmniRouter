@@ -9,6 +9,7 @@ from serverRouter.providers.together.provider import TogetherAIProvider
 from serverRouter.providers.stablediffusion.provider import StableDiffusionProvider
 from serverRouter.routes import model_routes, completion_routes, smart_routes, reasoning_routes, messages_routes
 from serverRouter.core.config import PROVIDERS
+from serverRouter.core.middleware import EventStreamPassthroughMiddleware
 
 
 app = FastAPI(title="OmniLLM", description="One Key, One API, Hundreds of Models")
@@ -21,6 +22,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Keep edge proxies from buffering streamed responses
+app.add_middleware(EventStreamPassthroughMiddleware)
 
 # Function to initialize providers
 def initialize_providers():

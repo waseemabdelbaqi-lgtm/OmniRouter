@@ -16,6 +16,8 @@ To build the project, follow these steps:
 4. Copy `.env.example` to `.env` and fill in your provider keys. Download your Firebase service-account key to `firebase-credentials.json` (or point `FIREBASE_CREDENTIALS_PATH` at it); `firebase-credentials.example.json` shows the expected format. Both `.env` and the credentials file are git-ignored; never commit real keys.
 5. If you add new packages, update the package manager with `pip freeze > requirements.txt`.
 
+To run OmniRouter in Docker or deploy it to Google Cloud Run, Render, Fly.io or Railway, see [Deploying OmniRouter](docs/deployment.md).
+
 ## Testing
 To run the server and client components for testing:
 - Run the server with `python -m testLib.server`.
@@ -37,6 +39,7 @@ The codebase is organized into the following main sections:
 - `docs`: API documentation and guides
   - `reasoning_api.md`: Documentation for using the reasoning API
   - `claude_code.md`: Using OmniRouter as the API endpoint for Claude Code
+  - `deployment.md`: Running the Docker image and deploying to Cloud Run, Render, Fly.io or Railway
 
 ## Core Features
 The project offers the following core features in its implementation order:
