@@ -15,6 +15,8 @@ RUN pip install -r requirements.txt
 
 # Only the server package is needed at runtime
 COPY serverRouter ./serverRouter
+# Readable by the non-root user even if the checkout was made under a strict umask
+RUN chmod -R a+rX /app
 
 RUN useradd --create-home --uid 10001 omni
 USER omni

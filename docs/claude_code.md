@@ -74,8 +74,8 @@ so they don't conflict:
 
 ```bash
 export OMNI_KEY="<your OmniRouter key>"
-claude-local()  { ANTHROPIC_BASE_URL="http://localhost:8000"          ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
-claude-hosted() { ANTHROPIC_BASE_URL="https://<your-omnirouter-host>" ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
+claude-local()  { env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="http://localhost:8000"          ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
+claude-hosted() { env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="https://<your-omnirouter-host>" ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
 ```
 
 `claude-local` and `claude-hosted` then start Claude Code through that OmniRouter; plain `claude` is unchanged.

@@ -56,6 +56,14 @@ class TestFirebaseCredentials:
         with pytest.raises(ValueError):
             config.load_firebase_credentials()
 
+    def test_double_encoded_json_is_rejected_without_leaking_key(self):
+        # A JSON string (not object) must not reach Certificate, which would treat it as a path
+        encoded = base64.b64encode(json.dumps(json.dumps(SERVICE_ACCOUNT)).encode()).decode()
+        self.monkeypatch.setenv("FIREBASE_CREDENTIALS_JSON", encoded)
+        with pytest.raises(ValueError) as excinfo:
+            config.load_firebase_credentials()
+        assert "PRIVATE KEY" not in str(excinfo.value)
+
     def test_blank_env_falls_back_to_file(self):
         self.monkeypatch.setenv("FIREBASE_CREDENTIALS_JSON", "   ")
         assert config.load_firebase_credentials() == "firebase-credentials.json"

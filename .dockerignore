@@ -6,6 +6,9 @@
 **/*firebase-adminsdk*.json
 **/*.pem
 **/*.key
+# Gitignored sample scripts that aren't part of the app
+serverRouter/providers/together/sample.py
+serverRouter/providers/stablediffusion/sample.py
 
 .git
 .gitignore

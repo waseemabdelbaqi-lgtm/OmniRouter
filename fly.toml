@@ -12,6 +12,7 @@ kill_timeout = 300           # seconds; the documented maximum
 
 [deploy]
   strategy = "bluegreen"     # the new Machine passes health checks before the old one stops
+  wait_timeout = "10m"       # longer than kill_timeout, so a deploy doesn't fail while the old Machine drains a stream
 
 [env]
   OMNI_MAX_TOKENS = "10000000"  # per-user lifetime token limit; adjust to taste

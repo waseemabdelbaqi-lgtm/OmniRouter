@@ -52,8 +52,9 @@ Prices are list prices for one always-on instance at the time of writing; check 
 page. In testing OmniRouter used about 120 MB of memory idle and under 175 MB with 20 concurrent
 streams, so 512 MB is enough.
 
-On every host, a deploy or a secret change restarts the container and cuts any Claude Code request
-in flight. Deploy between Claude Code sessions.
+A deploy or a secret change replaces the container. Requests in flight get the host's drain window
+to finish (5 minutes on Render and Fly.io and 15 on Railway, as configured below), and longer ones
+are cut, so deploy between long Claude Code sessions.
 
 ### Before you start
 
@@ -64,6 +65,14 @@ Load the keys from your local `.env` (never commit it) first:
 ```bash
 set -a; . ./.env; set +a
 ```
+
+This puts the server's `ANTHROPIC_API_KEY` in your shell. When you're done deploying, open a new
+terminal or run `unset ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY TOGETHER_API_KEY STABILITY_API_KEY`
+(the `claude-local` and `claude-hosted` functions also drop it, since Claude Code would send it instead
+of your OmniRouter key).
+
+zsh on macOS doesn't accept `#` comments in pasted commands by default; run `setopt interactivecomments`
+first, or leave the comments out.
 
 ## Google Cloud Run
 
@@ -93,6 +102,9 @@ done
 # 3. Let Cloud Build build from source
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:$PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role=roles/run.builder
+
+# IAM changes can take a minute or two to apply. If step 4 fails with a permission
+# or not-found error, wait a minute and run it again.
 
 # 4. Build the Dockerfile and deploy
 gcloud run deploy omnirouter --source . --region "$REGION" \
@@ -153,7 +165,8 @@ Notes:
   later, open the service's **Environment** page.
 - `render.yaml` sets `PORT=8080` to match the image (Render's default is 10000), and gives in-flight
   requests 300 seconds, the maximum, to finish when the service restarts.
-- Render redeploys on every push to the branch, which cuts requests in flight. Turn off auto-deploy
+- Render redeploys on every push to the branch, which cuts requests that run longer than the
+  300-second drain window. Turn off auto-deploy
   on the service's settings page if that gets in the way.
 - Render doesn't document a maximum request duration. Check a long stream (see
   [Check a deployment](#check-a-deployment)) before relying on it.
@@ -191,7 +204,8 @@ Notes:
 - Fly's proxy compresses responses that have no `Content-Encoding` header, and buffers them to do it.
   OmniRouter marks its streams `Content-Encoding: none` so they pass through as they're produced.
 - After the first deploy, each `fly secrets set` restarts the Machine.
-- `kill_timeout = 300` (the maximum) gives requests in flight 5 minutes to finish on a deploy.
+- `kill_timeout = 300` (the maximum) gives requests in flight 5 minutes to finish on a deploy, and
+  `wait_timeout = "10m"` makes `fly deploy` wait long enough for that.
 - Fly doesn't document the units of `idle_timeout` (set to 600). After deploying, check that a Claude
   Code request with a long pause, such as extended thinking, still completes.
 
@@ -262,7 +276,7 @@ Put your host's URL into the `claude-hosted` function from
 [Using both a local and a hosted OmniRouter](claude_code.md#using-both-a-local-and-a-hosted-omnirouter):
 
 ```bash
-claude-hosted() { ANTHROPIC_BASE_URL="https://<your-omnirouter-host>" ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
+claude-hosted() { env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="https://<your-omnirouter-host>" ANTHROPIC_AUTH_TOKEN="$OMNI_KEY" claude "$@"; }
 ```
 
 | Host | URL |

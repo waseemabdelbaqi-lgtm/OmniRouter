@@ -14,7 +14,11 @@ def load_firebase_credentials():
     if raw:
         if not raw.startswith("{"):
             raw = base64.b64decode(raw).decode("utf-8")
-        return credentials.Certificate(json.loads(raw))
+        info = json.loads(raw)
+        if not isinstance(info, dict):
+            # Never echo the value: it may hold the private key
+            raise ValueError("FIREBASE_CREDENTIALS_JSON must be a service-account JSON object (raw or base64)")
+        return credentials.Certificate(info)
     return credentials.Certificate(os.getenv("FIREBASE_CREDENTIALS_PATH", "firebase-credentials.json"))
 
 cred = load_firebase_credentials()
