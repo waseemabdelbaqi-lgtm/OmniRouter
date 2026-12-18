@@ -1,0 +1,23 @@
+# Keep secrets and local files out of the image build context (patterns apply at any depth)
+**/.env
+**/.env.*
+!.env.example
+**/firebase-credentials.json
+**/*firebase-adminsdk*.json
+**/*.pem
+**/*.key
+
+.git
+.gitignore
+**/venv/
+**/node_modules/
+.railway/
+new-omni-env/
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/*.log
+testLib/logs/
+.vscode/
+.idea/
+.vercel

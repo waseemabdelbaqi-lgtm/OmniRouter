@@ -1,0 +1,40 @@
+# Fly.io config for OmniRouter: one always-on Machine built from ./Dockerfile. See docs/deployment.md.
+# No secret values here: set them with `fly secrets set` (never in [env]).
+app = "omnirouter"           # app names are global on Fly.io: change this to the name you create
+primary_region = "iad"
+
+# uvicorn is PID 1 (the Dockerfile uses exec), so it receives this and drains open streams
+kill_signal = "SIGTERM"
+kill_timeout = 300           # seconds; the documented maximum
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  strategy = "bluegreen"     # the new Machine passes health checks before the old one stops
+
+[env]
+  OMNI_MAX_TOKENS = "10000000"  # per-user lifetime token limit; adjust to taste
+
+[http_service]
+  internal_port = 8080       # Fly does not set $PORT; this must match the image's PORT (8080)
+  force_https = true
+  auto_stop_machines = "off" # never stop: the Firestore key listener must keep running
+  auto_start_machines = true
+
+  [http_service.concurrency]
+    type = "requests"
+
+  [http_service.http_options]
+    idle_timeout = 600       # long gaps in Claude Code streams; units are undocumented (Fly's own example uses 600)
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "15s"
+    method = "GET"
+    timeout = "5s"
+    path = "/"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

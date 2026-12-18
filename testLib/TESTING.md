@@ -8,7 +8,7 @@ test_user -> tests a single model of your choice
 
 The live tests call real providers through Firestore auth. Set `OMNI_TEST_API_KEY` to a valid
 OmniRouter key (see `.env.example`), along with the server's provider keys and Firebase credentials.
-`test_messages.py` needs none of these; it runs offline.
+`test_messages.py`, `test_config.py` and `test_middleware.py` need none of these; they run offline.
 
 # Run all tests
 Run: `pytest`
